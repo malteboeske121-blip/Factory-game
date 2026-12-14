@@ -1,0 +1,20 @@
+// Alternativ fuer STEP 7 classic / S7-300 (AWL), z. B. im OB1
+// Netzwerk 1: Q1 hoch
+      U     E      0.0      // S1 Automatik
+      U     E      0.1      // B1 oben (Oeffner)
+      UN    A      0.1      // Verriegelung Q2
+      U(
+      ON    E      0.2      // B2 unten betaetigt
+      O     A      0.0      // Selbsthaltung Q1
+      )
+      =     A      0.0
+
+// Netzwerk 2: Q2 runter
+      U     E      0.0      // S1 Automatik
+      U     E      0.2      // B2 unten (Oeffner)
+      UN    A      0.0      // Verriegelung Q1
+      U(
+      ON    E      0.1      // B1 oben betaetigt
+      O     A      0.1      // Selbsthaltung Q2
+      )
+      =     A      0.1

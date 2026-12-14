@@ -1,0 +1,17 @@
+// Nikolauspuppe – Wendeschaltung (S7-1200/1500, TIA Portal, SCL)
+// Aufruf zyklisch im OB1. Variablen siehe PLC-Variablen.csv
+//
+// S1  %I0.0  Schalter "Automatik Ein"  (Schliesser: 1 = ein)
+// B1  %I0.1  Endtaster oben            (Oeffner:    0 = betaetigt)
+// B2  %I0.2  Endtaster unten           (Oeffner:    0 = betaetigt)
+// Q1  %Q0.0  Seilwinde "Nikolaus hoch"
+// Q2  %Q0.1  Seilwinde "Nikolaus runter"
+
+FUNCTION "FC_Nikolaus" : Void
+BEGIN
+    // hoch: Start, wenn Puppe unten (B2 = 0); Selbsthaltung ueber Q1; Abschalten durch B1; Verriegelung gegen Q2
+    "Q1_hoch"   := "S1_Automatik" AND "B1_oben"  AND NOT "Q2_runter" AND (NOT "B2_unten" OR "Q1_hoch");
+
+    // runter: Start, wenn Puppe oben (B1 = 0); Selbsthaltung ueber Q2; Abschalten durch B2; Verriegelung gegen Q1
+    "Q2_runter" := "S1_Automatik" AND "B2_unten" AND NOT "Q1_hoch"   AND (NOT "B1_oben"  OR "Q2_runter");
+END_FUNCTION

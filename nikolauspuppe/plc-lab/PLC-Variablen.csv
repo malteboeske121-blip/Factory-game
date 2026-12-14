@@ -1,0 +1,6 @@
+Name;Datentyp;Adresse;Kommentar
+S1_Automatik;Bool;%I0.0;Schalter Automatik Ein (Schliesser)
+B1_oben;Bool;%I0.1;Endtaster oben (Oeffner, 0 = betaetigt)
+B2_unten;Bool;%I0.2;Endtaster unten (Oeffner, 0 = betaetigt)
+Q1_hoch;Bool;%Q0.0;Seilwinde Nikolaus hoch
+Q2_runter;Bool;%Q0.1;Seilwinde Nikolaus runter
