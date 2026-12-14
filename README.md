@@ -78,3 +78,19 @@ Gebäude antippen für Infos, mit einem Finger wischen zum Drehen der Kamera, zw
 Förderbänder tragen dich mit! 3D nutzt [three.js](https://threejs.org) (liegt in `lib/`, MIT-Lizenz).
 
 Der Spielstand wird automatisch im Browser gespeichert.
+
+---
+
+# Port Solara (Open-World-Spiel)
+
+Ein eigenes 3D-Open-World-Actionspiel im Stil von Gangster-Spielen: sonnige Küstenstadt mit Strand, Pier,
+Downtown-Hochhäusern und Vororten. **Starten:** `portsolara/index.html` im Browser öffnen.
+
+- Zu Fuß laufen, rennen, springen, zuschlagen – Autos klauen (**F**) und durch die Stadt fahren
+- Verkehr mit KI auf dem Straßennetz, Fußgänger auf den Gehwegen, Schaden, Rauch und Explosionen
+- Fahndungssystem mit 1–5 Sternen: Streifenwagen jagen dich, außer Sicht verlierst du sie, oder du lässt
+  dein Auto in der **Lackiererei** für $100 neu lackieren
+- 5 Story-Missionen, danach endlose Lieferaufträge; Geld und Fortschritt werden im Browser gespeichert
+- Tag-Nacht-Wechsel mit Sonnenuntergang über dem Meer, beleuchtete Fenster, Minikarte, Tacho
+- Autoradio mit drei Sendern (**R**), Motor- und Sirenengeräusche
+- Touch-Steuerung auf Handy und Tablet
