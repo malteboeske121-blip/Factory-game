@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nikolauspuppe – Wendeschaltung</title>
+<meta name="claude:search" content="Interaktive Simulation einer Wendeschaltung: Eine Nikolauspuppe klettert an einer Hausfassade per Seilwinde hoch und runter, begrenzt durch Endtaster oben und unten. Man schaltet den Automatikschalter, beobachtet Eingänge und Schütze als Leuchtmelder, die Wahrheitstabelle und einen live eingefärbten Funktionsplan (FUP). Steuerungstechnik-Übung im Stil einer SPS-Simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#140c0e);--card:light-dark(#fff,#21161a);--ink:light-dark(#1d1718,#f3ece9);--mute:light-dark(#6b6062,#b3a5a7);
+--red:#b3122b;--pine:light-dark(#14432f,#2c7a57);--line:light-dark(#e2dbd4,#3a2b30);--on:#20c25a;--off:light-dark(#c9c0bb,#4c3d42);--gold:#e8b630}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:22px 16px 26px}
+header div,main{max-width:1240px;margin:auto}
+h1{font:400 clamp(32px,6vw,50px)/1.05 "Berkshire Swash",serif;margin:0 0 6px}
+header p{margin:0;max-width:68ch;opacity:.92}
+main{padding:20px 16px 40px;display:grid;gap:20px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:21px;line-height:1.2;margin:0 0 12px}
+#scene{width:100%;height:auto;display:block;border-radius:14px;max-height:78vh}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#s1btn{background:var(--off);border-color:transparent;color:var(--ink);min-width:220px}
+#s1btn[aria-pressed=true]{background:var(--on);color:#06210f}
+label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mute);flex:1 1 160px}
+input[type=range]{accent-color:var(--red);height:44px;width:100%}
+.leds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.led{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;color:var(--mute)}
+.led b{display:block;font-size:18px;color:var(--ink)}
+.led i{display:block;width:22px;height:22px;border-radius:50%;margin:6px auto;background:var(--off);transition:background .1s}
+.led.on i{background:var(--on);box-shadow:0 0 12px var(--on)}
+.led span{display:block;font-family:"JetBrains Mono",monospace;font-size:15px;color:var(--ink)}
+#status{border-radius:10px;padding:12px 14px;background:light-dark(#f1ece6,#2a1d21);margin-bottom:16px;min-height:72px}
+#status.warn{background:light-dark(#fde9b8,#4a3810)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+td:last-child,th:last-child{text-align:start}
+tr.cur td{background:light-dark(#ffe9a3,#4f3d12);font-weight:700}
+.mono{font-family:"JetBrains Mono",monospace}
+.bottom{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.bottom{grid-template-columns:minmax(0,1fr)}}
+#fup svg{width:100%;height:auto;display:block}
+pre{background:light-dark(#f4f0ea,#170f12);border-radius:10px;padding:12px;font:14px/1.5 "JetBrains Mono",monospace;margin:0 0 10px;overflow-x:auto}
+#log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:14px}
+#log li{padding:5px 0;border-bottom:1px solid var(--line)}
+#log time{color:var(--mute);font-family:"JetBrains Mono",monospace;margin-right:8px}
+.small{font-size:14px;color:var(--mute)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.head h2{margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Nikolauspuppe an der Fassade</h1>
+<p>Wendeschaltung mit Endtastern: Solange S1 „Automatik Ein“ geschaltet ist, klettert der Nikolaus per Seilwinde hoch und runter. B1 und B2 sind Öffner – sie liefern 0, wenn die Puppe sie betätigt.</p>
+</div></header>
+
+<main>
+<section class="top">
+<div class="card" style="padding:0;overflow:hidden">
+<svg id="scene" viewBox="0 0 400 560" role="img" aria-label="Hausfassade mit Seilwinde, Endtastern und Nikolauspuppe"></svg>
+</div>
+
+<div class="card">
+<h2>Bedienung</h2>
+<div class="ctrl">
+<button id="s1btn" aria-pressed="false">S1 Automatik: AUS</button>
+<button id="reset">Puppe nach unten</button>
+</div>
+<div class="ctrl">
+<label>Geschwindigkeit der Seilwinde <input id="speed" type="range" min="0.05" max="0.6" step="0.01" value="0.22"></label>
+<label>Puppe von Hand verschieben (nur bei S1 aus) <input id="pos" type="range" min="0" max="1" step="0.01" value="0"></label>
+</div>
+
+<div class="leds" id="leds"></div>
+<div id="status" aria-live="polite"></div>
+
+<h2>Wahrheitstabelle</h2>
+<table id="tt">
+<thead><tr><th>S1</th><th>B1</th><th>B2</th><th>Q1</th><th>Q2</th><th>Bedeutung</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="small">„alt“ = Zustand bleibt durch Selbsthaltung gespeichert. B1/B2 = 0 heißt: Endtaster betätigt (Öffner).</p>
+</div>
+</section>
+
+<section class="bottom">
+<div class="card" id="fup">
+<h2>Steuerungsprogramm als FUP (live)</h2>
+<div id="fupsvg"></div>
+<p class="small">Grüne Leitungen führen Signal 1. Der Punkt am Eingang ist eine Negation. Q2 bzw. Q1 negiert = gegenseitige Verriegelung, damit nie beide Schütze gleichzeitig anziehen (Kurzschluss im Drehstrommotor-Wendeschütz).</p>
+</div>
+<div class="card">
+<div class="head"><h2>Als Strukturierter Text</h2><button id="copy">Kopieren</button></div>
+<pre id="st">Q1 := S1 AND B1 AND NOT Q2 AND (NOT B2 OR Q1);  (* hoch   *)
+Q2 := S1 AND B2 AND NOT Q1 AND (NOT B1 OR Q2);  (* runter *)</pre>
+<p class="small">Start hoch: Puppe steht unten (B2 = 0). Selbsthaltung über Q1, bis oben B1 öffnet. Dann startet Q2, hält sich selbst bis B2 öffnet – und von vorn.</p>
+<div class="head" style="margin-top:14px"><h2>Ereignisse</h2><span class="small" id="cycles">0 Zyklen</span></div>
+<ul id="log"></ul>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={S1:0,Q1:0,Q2:0,p:0,cycles:0};
+let B1=1,B2=0,last=performance.now(),prev={};
+
+// ---------- Szene ----------
+const scene=$('scene');
+const win=(x,y)=>`<rect x="${x}" y="${y}" width="46" height="58" rx="3" fill="#f6c552"/><path d="M${x+23} ${y}v58M${x} ${y+29}h46" stroke="#5a2a1c" stroke-width="4"/>`;
+let wins='';for(const y of [150,250,350])for(const x of [60,150,294])wins+=win(x,y);
+let snow='';for(let i=0;i<46;i++)snow+=`<circle cx="${(i*83)%400}" cy="${(i*137)%560}" r="${1+(i%3)}" fill="#fff" opacity=".7"/>`;
+scene.innerHTML=`
+<rect width="400" height="560" fill="#16213f"/>${snow}
+<rect x="30" y="90" width="340" height="430" fill="#8c3b2a"/>
+<g stroke="#7a3122" stroke-width="2">${Array.from({length:21},(_,i)=>`<path d="M30 ${110+i*20}h340"/>`).join('')}</g>
+${wins}
+<rect x="40" y="450" width="140" height="70" fill="#f6c552"/><text x="110" y="492" text-anchor="middle" font-size="18" font-weight="700" fill="#5a2a1c">Geschäft</text>
+<rect x="230" y="440" width="70" height="80" fill="#4b1f15"/>
+<rect x="0" y="520" width="400" height="40" fill="#eef3f7"/>
+<path d="M20 90 L200 40 L380 90Z" fill="#3b2420"/><path d="M20 90 L200 40 L380 90" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<rect x="196" y="40" width="8" height="40" fill="#555"/>
+<rect x="176" y="62" width="48" height="28" rx="4" fill="#4a4f5a"/>
+<text x="200" y="58" text-anchor="middle" font-size="11" fill="#fff">M 3~</text>
+<g id="drum"><circle cx="230" cy="76" r="12" fill="#888" stroke="#333" stroke-width="2"/><path d="M230 64v24M218 76h24" stroke="#333" stroke-width="2"/></g>
+<line id="rope" x1="242" y1="76" x2="242" y2="400" stroke="#ddd" stroke-width="2"/>
+<g id="b1g"><rect x="256" y="98" width="38" height="18" rx="3" fill="#ccc"/><text x="275" y="111" text-anchor="middle" font-size="11" font-weight="700">B1</text></g>
+<g id="b2g"><rect x="256" y="414" width="38" height="18" rx="3" fill="#ccc"/><text x="275" y="427" text-anchor="middle" font-size="11" font-weight="700">B2</text></g>
+<g id="santa">
+ <rect x="-3" y="-6" width="6" height="10" fill="#ddd"/>
+ <path d="M-17 2 Q0 -34 17 2Z" fill="#c8102e"/><circle cx="16" cy="0" r="5" fill="#fff"/>
+ <rect x="-19" y="0" width="38" height="8" rx="4" fill="#fff"/>
+ <circle cx="0" cy="18" r="12" fill="#f3c8a6"/><circle cx="-4" cy="16" r="1.6" fill="#222"/><circle cx="4" cy="16" r="1.6" fill="#222"/>
+ <path d="M-13 20 Q0 46 13 20 Q6 26 0 24 Q-6 26 -13 20Z" fill="#fff"/>
+ <rect x="-17" y="32" width="34" height="34" rx="9" fill="#c8102e"/>
+ <rect x="-17" y="50" width="34" height="5" fill="#222"/><rect x="-4" y="49" width="8" height="7" fill="#e8b630"/>
+ <path d="M-17 36 L-28 22 M17 36 L28 22" stroke="#c8102e" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="-28" cy="20" r="5" fill="#222"/><circle cx="28" cy="20" r="5" fill="#222"/>
+ <path d="M-9 66v14M9 66v14" stroke="#c8102e" stroke-width="9"/>
+ <path d="M-15 82h12M3 82h12" stroke="#222" stroke-width="7" stroke-linecap="round"/>
+</g>
+<text id="arrow" x="320" y="300" font-size="40" fill="#fff" text-anchor="middle"></text>`;
+const TOP=120,BOT=420-88; // Hutoberkante-Bereich
+const santaY=p=>BOT-(BOT-TOP)*p;
+
+// ---------- Leuchtmelder ----------
+const ledDefs=[['S1','Automatik'],['B1','Endtaster oben'],['B2','Endtaster unten'],['Q1','hoch'],['Q2','runter']];
+$('leds').innerHTML=ledDefs.map(([n,t])=>`<div class="led" id="led${n}"><b>${n}</b><i></i><span>0</span>${t}</div>`).join('');
+
+// ---------- Wahrheitstabelle ----------
+const rows=[
+ ['0','–','–','0','0','Automatik aus – Motor steht'],
+ ['1','1','0','1','0','Puppe unten → Seilwinde hoch'],
+ ['1','1','1','alt','alt','Zwischenstellung – Richtung wird gehalten'],
+ ['1','0','1','0','1','Puppe oben → Seilwinde runter'],
+ ['1','0','0','0','0','Beide Endtaster betätigt – Störung']];
+$('tt').tBodies[0].innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+// ---------- FUP ----------
+function net(out,a,b,neg){ // a = gleiche-Richtung Endtaster, b = gegenüberliegender Endtaster (negiert ins ODER)
+ return `<svg viewBox="0 0 440 170" aria-label="FUP Netzwerk ${out}">
+ <g font-family="JetBrains Mono,monospace" font-size="14" fill="currentColor">
+ <text x="4" y="34">${b}</text><text x="4" y="64">${out}</text>
+ <text x="4" y="104">S1</text><text x="4" y="124">${a}</text><text x="4" y="144">${neg}</text>
+ </g>
+ <path data-s="${b}" d="M30 30H86"/><circle cx="91" cy="30" r="5" class="nd"/>
+ <path data-s="${out}" d="M30 60H96"/>
+ <rect x="96" y="16" width="56" height="58" rx="3" class="box"/><text x="124" y="50" text-anchor="middle" class="bt">≥1</text>
+ <path data-s="or${out}" d="M152 45H190V90H236"/>
+ <path data-s="S1" d="M30 100H236"/><path data-s="${a}" d="M30 120H236"/>
+ <path data-s="${neg}" d="M30 140H226"/><circle cx="231" cy="140" r="5" class="nd"/>
+ <rect x="236" y="78" width="60" height="76" rx="3" class="box"/><text x="266" y="122" text-anchor="middle" class="bt">&amp;</text>
+ <path data-s="${out}" d="M296 116H360"/>
+ <rect x="360" y="96" width="70" height="40" rx="3" class="box"/><text x="395" y="121" text-anchor="middle" class="bt">${out}</text>
+ </svg>`}
+$('fupsvg').innerHTML=net('Q1','B1','B2','Q2')+net('Q2','B2','B1','Q1');
+const fs=document.createElement('style');fs.textContent=`#fup path{fill:none;stroke:var(--off);stroke-width:3}#fup path.on{stroke:var(--on)}#fup .box{fill:var(--card);stroke:var(--ink);stroke-width:2}#fup .nd{fill:var(--card);stroke:var(--ink);stroke-width:2}#fup .bt{font:700 18px "JetBrains Mono",monospace;fill:var(--ink)}`;
+document.head.appendChild(fs);
+
+// ---------- Logik ----------
+function logic(){
+ for(let i=0;i<3;i++){ // bis stabil
+  const q1=st.S1&&B1&&!st.Q2&&(!B2||st.Q1)?1:0;
+  const q2=st.S1&&B2&&!q1&&(!B1||st.Q2)?1:0;
+  st.Q1=q1;st.Q2=q2;
+ }
+}
+function sensors(){B1=st.p>=0.999?0:1;B2=st.p<=0.001?0:1}
+
+function log(msg){
+ const li=document.createElement('li');
+ const t=document.createElement('time');t.textContent=new Date().toLocaleTimeString('de-DE');
+ li.append(t,msg);$('log').prepend(li);
+ while($('log').children.length>40)$('log').lastChild.remove();
+}
+
+function events(){
+ const cur={S1:st.S1,B1,B2,Q1:st.Q1,Q2:st.Q2};
+ if(prev.S1!==undefined){
+  if(cur.S1!==prev.S1)log(`S1 ${cur.S1?'eingeschaltet':'ausgeschaltet'}`);
+  if(cur.B1!==prev.B1)log(cur.B1?'B1 freigegeben (Signal 1)':'B1 betätigt – Puppe oben (Signal 0)');
+  if(cur.B2!==prev.B2)log(cur.B2?'B2 freigegeben (Signal 1)':'B2 betätigt – Puppe unten (Signal 0)');
+  if(cur.Q1!==prev.Q1)log(`Q1 „hoch“ ${cur.Q1?'zieht an':'fällt ab'}`);
+  if(cur.Q2!==prev.Q2){log(`Q2 „runter“ ${cur.Q2?'zieht an':'fällt ab'}`);if(!cur.Q2&&!cur.B2)$('cycles').textContent=`${++st.cycles} Zyklen`}
+ }
+ prev=cur;
+}
+
+function render(){
+ const sig={S1:st.S1,B1,B2,Q1:st.Q1,Q2:st.Q2};
+ for(const k in sig){const e=$('led'+k);e.classList.toggle('on',!!sig[k]);e.querySelector('span').textContent=sig[k]}
+ const y=santaY(st.p);
+ $('santa').setAttribute('transform',`translate(242 ${y+24})`);
+ $('rope').setAttribute('y2',y+18);
+ $('b1g').firstChild.setAttribute('fill',B1?'#ccc':'#ffd84a');
+ $('b2g').firstChild.setAttribute('fill',B2?'#ccc':'#ffd84a');
+ $('arrow').textContent=st.Q1?'▲':st.Q2?'▼':'';$('arrow').setAttribute('y',y+60);$('arrow').setAttribute('x',205);
+ const b=$('s1btn');b.setAttribute('aria-pressed',!!st.S1);b.textContent=`S1 Automatik: ${st.S1?'EIN':'AUS'}`;
+ $('pos').disabled=!!st.S1;$('pos').value=st.p;$('reset').disabled=!!st.S1;
+ // Tabelle
+ let r=!st.S1?0:B1&&!B2?1:B1&&B2?2:!B1&&B2?3:4;
+ [...$('tt').tBodies[0].rows].forEach((tr,i)=>tr.classList.toggle('cur',i===r));
+ // Status
+ const s=$('status');let msg,warn=false;
+ if(!st.S1)msg='Automatik aus. Schalte S1 ein, um den Kreislauf zu starten.';
+ else if(st.Q1)msg='Q1 angezogen: Seilwinde zieht die Puppe hoch. Selbsthaltung über Q1, bis B1 oben öffnet.';
+ else if(st.Q2)msg='Q2 angezogen: Puppe wird heruntergelassen. Selbsthaltung über Q2, bis B2 unten öffnet.';
+ else if(B1&&B2){warn=true;msg='Puppe steht in Zwischenstellung: Kein Endtaster betätigt und keine Selbsthaltung aktiv – deshalb startet der Motor nicht. Schalte S1 aus und schiebe die Puppe in eine Endlage.'}
+ else {warn=true;msg='Störung: beide Endtaster melden 0.'}
+ s.textContent=msg;s.classList.toggle('warn',warn);
+ // FUP
+ const lv={S1:st.S1,B1,B2,Q1:st.Q1,Q2:st.Q2,nB1:+!B1,nB2:+!B2,nQ1:+!st.Q1,nQ2:+!st.Q2,orQ1:+(!B2||st.Q1),orQ2:+(!B1||st.Q2)};
+ document.querySelectorAll('#fup path[data-s]').forEach(p=>p.classList.toggle('on',!!lv[p.dataset.s]));
+ $('drum').setAttribute('transform',`rotate(${st.p*1440} 230 76)`);
+}
+
+function tick(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ const v=+$('speed').value;
+ if(st.Q1)st.p=Math.min(1,st.p+v*dt);
+ if(st.Q2)st.p=Math.max(0,st.p-v*dt);
+ sensors();logic();events();render();
+ requestAnimationFrame(tick);
+}
+
+$('s1btn').onclick=()=>{st.S1=st.S1?0:1};
+$('reset').onclick=()=>{st.p=0};
+$('pos').oninput=e=>{st.p=+e.target.value};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('st').textContent);$('copy').textContent='Kopiert'}catch{$('copy').textContent='Nicht möglich'}setTimeout(()=>$('copy').textContent='Kopieren',1500)};
+
+sensors();logic();events();render();
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
