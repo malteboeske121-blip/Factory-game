@@ -28,11 +28,11 @@ Importiere `nikolauspuppe.glb` (sonst die OBJ-Datei). Wichtige Objekte:
 | `Seilwinde_Motor`, `Fassade`, `Fenster_…`, `Dach`, `Boden` | Kulisse, ohne Funktion |
 
 Der Nikolaus steht am Anfang unten auf Höhe von B2. Sein Ursprung liegt an den Füßen.
-Weg nach oben: ca. 5,6 m (von Y = 1,6 m bis 7,2 m, sodass die Mütze B1 nicht durchs Dach schiebt).
+Weg nach oben: ca. 4,6 m (Füße von Y = 1,6 m bis 6,2 m; die Puppe ist 1,8 m hoch, so bleibt die Mütze unter dem Dach bei 8,0 m). Oben überdeckt die Puppe dann B1 (7,4 m), unten B2 (1,6 m).
 
 ## 2. Skills zuweisen
 
-1. **Nikolaus → Linearbewegung** entlang Y, Grenzen 0 m und ca. 5,6 m, Geschwindigkeit z. B. 1 m/s.
+1. **Nikolaus → Linearbewegung** entlang Y, Grenzen 0 m und ca. 4,6 m, Geschwindigkeit z. B. 1 m/s.
    - Signal „positiv/vorwärts“ (nach oben) = `Q1_hoch` (%Q0.0)
    - Signal „negativ/rückwärts“ (nach unten) = `Q2_runter` (%Q0.1)
 2. **Endtaster_B1_oben → Sensor** (Näherungs-/Kollisionssensor auf das Objekt `Nikolaus`)
